@@ -83,6 +83,19 @@ public:
         return title;
     }
 
+    bool remove()
+    void print_books(){
+        if (collection == 0){
+            cout << "There are no books in the library" << endl;
+        }
+        cout << "\n     Available books in " << name << endl;
+     for (int i = 0; i < collection; i++){
+        cout << i + 1 << " | " << arr[i].title << " | - "
+        << arr[i].author << " (" << arr[i].year << ", "
+        << arr[i].pages << " pages )" << endl;
+     }
+    }
+   
     ~Library()
     {
         cout << this->name << " " << endl;
@@ -146,6 +159,14 @@ public:
             cout << "Reader doesn't have such book" << endl;
             return false;
         }
+        if (library != nullptr && library->add_book(arr2[id])){
+            cout << "The book is returned" << endl;
+        }
+            else{
+                cout << "Couldn't return book to library" << endl;
+                return false;
+            }
+                
         for (int j = id; j < borrowed - 1; j++)
         {
             arr2[j] = arr2[j + 1];
