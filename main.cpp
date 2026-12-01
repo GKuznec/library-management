@@ -1,6 +1,6 @@
 #include <iostream>
-using namespace std;
 #include <string>
+using namespace std;
 
 class Book
 {
@@ -45,14 +45,43 @@ public:
         {
             if (arr[i].title == book.title)
             {
-                cout << "This book is in the library" << endl;
+                cout << book.title <<" is already in the library" << endl;
                 return false;
             }
         }
 
         arr[collection] = book;
         ++collection;
+        cout << "Book " << book.title << " has been added" << endl;
         return true;
+    }
+    bool remove_book(const Book& book){
+
+        int id = -1;
+        for (int i = 0; i < collection; i++)
+        {
+            if (arr[i].title == book.title)
+            {
+                id = i;
+                break;
+            }
+        }
+        if (id == -1)
+        {
+            cout << "Book " << book.title << " was not found in the library" << endl;
+            return false;
+        }
+        
+        for (int j = id; j < collection - 1; j++)
+        {
+            arr[j] = arr[j + 1];
+        }
+        arr[collection - 1] = Book{};
+        --collection;
+        cout << "Book " << book.title << " was removed from the library" << endl;
+
+        return true;
+    
     }
     int amountp()
     {
@@ -83,12 +112,11 @@ public:
         return title;
     }
 
-    bool remove()
     void print_books(){
+        cout << "\n--- Available books in " << name << " (" << collection << "/4) ---" << endl;
         if (collection == 0){
-            cout << "There are no books in the library" << endl;
+            cout << "No books currently in the library." << endl;
         }
-        cout << "\n     Available books in " << name << endl;
      for (int i = 0; i < collection; i++){
         cout << i + 1 << " | " << arr[i].title << " | - "
         << arr[i].author << " (" << arr[i].year << ", "
@@ -98,10 +126,10 @@ public:
    
     ~Library()
     {
-        cout << this->name << " " << endl;
+        cout << "Destructor Library" << this->name << endl;
         for (int i = 0; i < collection; i++)
         {
-            cout << arr[i].author << " " << arr[i].pages << " " << arr[i].title << " " << arr[i].year << " " << endl;
+            cout << arr[i].title << " | " << arr[i].author << " | " << arr[i].year << " | " << arr[i].pages << " pages" << endl;
         }
     }
 };
@@ -123,10 +151,10 @@ public:
     }
     bool take_book(const Book &book)
     {
-
+        
         if (borrowed >= 3)
         {
-
+            cout << "Reader " << name << " cannot borrow more than 3 books." << endl;
             return false;
         }
 
@@ -134,12 +162,17 @@ public:
         {
             if (arr2[i].title == book.title)
             {
-                cout << " You already have such book" << endl;
+                cout << "Reader " << name << " already has " << book.title  << endl;                
                 return false;
             }
         }
+        if (library == nullptr || !library->remove_book(book)){
+            cout << "Reader " << name << " could not borrow " << book.title << endl;
+            return false;
+        }
         arr2[borrowed] = book;
         borrowed++;
+        cout << "Reader " << name << " borrowed " << book.title << "\" (" << borrowed << "/3)." << endl;
         return true;
     }
 
@@ -156,14 +189,14 @@ public:
         }
         if (id == -1)
         {
-            cout << "Reader doesn't have such book" << endl;
+            cout << "Reader " << name << " doesn't have " << book.title << endl;            
             return false;
         }
         if (library != nullptr && library->add_book(arr2[id])){
-            cout << "The book is returned" << endl;
+            cout << "Reader " << name << " returned " << book.title << endl;            
         }
             else{
-                cout << "Couldn't return book to library" << endl;
+                cout << "Reader " << name << " could not return " << book.title << " to library" << endl;
                 return false;
             }
                 
@@ -175,12 +208,28 @@ public:
         --borrowed;
         return true;
     }
+    void print_borrowed(){
+
+    cout << "\n--- Books borrowed by " << name << " (" << borrowed << "/3) ---" << endl;
+    if(borrowed == 0){
+        cout << "No borrowed books" << endl;
+        return;
+    }
+    for (int i = 0; i < borrowed; i++){
+
+        cout << arr2[i].title << " | " << arr2[i].author << " | " << arr2[i].year 
+        << " | " << arr2[i].pages << " pages" << endl;
+
+    }
+        
+    }
+
     ~Reader()
     {
-        cout << this->name << " " << this->address << " " << this->library->name << " " << endl;
+        cout << "Destructor Reader" << this->name << ", " << this->address << " (Library: " << (library ? library->name : "none") << ")" << endl;
         for (int i = 0; i < borrowed; i++)
         {
-            cout << arr2[i].author << " " << arr2[i].pages << " " << arr2[i].title << " " << arr2[i].year << " " << endl;
+            cout << arr2[i].title << " | " << arr2[i].author << " | " << arr2[i].year << " | " << arr2[i].pages << " pages" << endl;
         }
     }
 };
@@ -197,11 +246,17 @@ int main()
     lib.add_book(b2);
     lib.add_book(b3);
     lib.add_book(b4);
+    lib.print_books();
 
     Reader reader("Alex", "Street", lib);
     reader.take_book(b1);
     reader.take_book(b2);
+    reader.print_borrowed();
+    lib.print_books();
+
     reader.return_book(b1);
+    reader.print_borrowed();
+    lib.print_books();
 
     cout << "Total pages: " << lib.amountp() << endl;
     cout << "Oldest book: " << lib.oldest() << endl;
