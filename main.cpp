@@ -13,6 +13,19 @@ public:
     Book() = default;
     Book(string title, string author, int year, int pages)
     {
+        if (title.empty())
+        {
+            throw invalid_argument("Book title cannot be empty");
+        }
+        if (pages <= 0)
+        {
+            throw invalid_argument("Pages must be greater than 0");
+        }
+        if (year <= 0)
+        {
+            throw invalid_argument("Year must be greater than 0");
+        }
+
         this->title = title;
         this->author = author;
         this->year = year;
@@ -124,6 +137,17 @@ public:
      }
     }
    
+    const Book *find_book(const string &title) const
+    {
+        for (int i = 0; i < collection; i++)
+        {
+            if (arr[i].title == title)
+            {
+                return &arr[i];
+            }
+        }
+        return nullptr;
+    }
     ~Library()
     {
         cout << "Destructor Library" << this->name << endl;
@@ -149,7 +173,7 @@ public:
         this->address = address;
         this->library = &library;
     }
-    bool take_book(const Book &book)
+    bool take_book(const string &title)
     {
         
         if (borrowed >= 3)
@@ -160,22 +184,28 @@ public:
 
         for (int i = 0; i < borrowed; i++)
         {
-            if (arr2[i].title == book.title)
+            if (arr2[i].title == title)
             {
-                cout << "Reader " << name << " already has " << book.title  << endl;                
+                cout << "Reader " << name << " already has " << title  << endl;                
                 return false;
             }
         }
-        if (library == nullptr || !library->remove_book(book)){
-            cout << "Reader " << name << " could not borrow " << book.title << endl;
-            return false;
-        }
-        arr2[borrowed] = book;
-        borrowed++;
-        cout << "Reader " << name << " borrowed " << book.title << "\" (" << borrowed << "/3)." << endl;
-        return true;
+     const Book *found = library->find_book(title);
+    if (found == nullptr)
+    {
+        cout << "Book " << title << " was not found in the library" << endl;
+        return false;
     }
-
+    Book copy = *found;             
+    if (!library->remove_book(copy))
+    {
+        return false;
+    }
+    arr2[borrowed] = copy;
+    borrowed++;
+    cout << "Reader " << name << " borrowed " << title << " (" << borrowed << "/3)." << endl;
+    return true;
+}
     bool return_book(const Book &book)
     {
         int id = -1;
@@ -233,32 +263,96 @@ public:
         }
     }
 };
+
+string read_line(const string &prompt)
+{
+    cout << prompt;
+    string s;
+    getline(cin, s);
+    return s;
+}
+
+int read_int(const string &prompt)
+{
+    while (true)
+    {
+        cout << prompt;
+        int x;
+        if (cin >> x)
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return x;
+        }
+        if (cin.eof())
+        {
+            return 0; 
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Please enter a number." << endl;
+    }
+}
 int main()
 {
-
-    Library lib("Alfabet");
-    Book b1("1984", "George Orwell", 1949, 328);
-    Book b2("Animal Farm", "George Orwell", 1945, 112);
-    Book b3("The Great Gatsby", "F. Scott Fitzgerald", 1925, 180);
-    Book b4("Dune", "Frank Herbert", 1965, 688);
-
-    lib.add_book(b1);
-    lib.add_book(b2);
-    lib.add_book(b3);
-    lib.add_book(b4);
-    lib.print_books();
-
+Library lib("Alfabet");
     Reader reader("Alex", "Street", lib);
-    reader.take_book(b1);
-    reader.take_book(b2);
-    reader.print_borrowed();
-    lib.print_books();
 
-    reader.return_book(b1);
-    reader.print_borrowed();
-    lib.print_books();
+    lib.add_book({"1984", "George Orwell", 1949, 328});
+    lib.add_book({"Animal Farm", "George Orwell", 1945, 112});
 
-    cout << "Total pages: " << lib.amountp() << endl;
-    cout << "Oldest book: " << lib.oldest() << endl;
+    int choice = -1;
+    while (choice != 0)
+    {
+        cout << "\n=== Library ===\n"
+             << "1. Show library books\n"
+             << "2. Add book to library\n"
+             << "3. Reader takes book\n"
+             << "4. Reader returns book\n"
+             << "5. Show reader's books\n"
+             << "6. Statistics\n"
+             << "0. Exit\n";
+        choice = read_int("> ");
+
+        switch (choice)
+        {
+        case 1:
+            lib.print_books();
+            break;
+        case 2:
+        {
+            string title = read_line("Title: ");
+            string author = read_line("Author: ");
+            int year = read_int("Year: ");
+            int pages = read_int("Pages: ");
+            lib.add_book(Book(title, author, year, pages));
+            break;
+        }
+        case 3:
+            reader.take_book(read_line("Title to take: "));
+            break;
+        case 4:
+        {
+            Book tmp;
+            tmp.title = read_line("Title to return: ");
+            reader.return_book(tmp); 
+            break;
+        }
+        case 5:
+            reader.print_borrowed();
+            break;
+        case 6:
+            cout << "Total pages: " << lib.amountp() << endl;
+            cout << "Oldest book: " << lib.oldest() << endl;
+            break;
+        case 0:
+            cout << "Bye!" << endl;
+            break;
+        default:
+            cout << "Unknown option." << endl;
+        }
+    }
     return 0;
 }
+
+
+
