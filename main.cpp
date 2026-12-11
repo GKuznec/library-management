@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <limits>
 using namespace std;
 
 class Book
@@ -272,7 +273,7 @@ string read_line(const string &prompt)
     return s;
 }
 
-int read_int(const string &prompt)
+int read_number(const string &prompt)
 {
     while (true)
     {
@@ -289,7 +290,7 @@ int read_int(const string &prompt)
         }
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Please enter a number." << endl;
+        cout << "Please enter a number" << endl;
     }
 }
 int main()
@@ -311,7 +312,7 @@ Library lib("Alfabet");
              << "5. Show reader's books\n"
              << "6. Statistics\n"
              << "0. Exit\n";
-        choice = read_int("> ");
+        choice = read_number("> ");
 
         switch (choice)
         {
@@ -322,8 +323,8 @@ Library lib("Alfabet");
         {
             string title = read_line("Title: ");
             string author = read_line("Author: ");
-            int year = read_int("Year: ");
-            int pages = read_int("Pages: ");
+            int year = read_number("Year: ");
+            int pages = read_number("Pages: ");
             lib.add_book(Book(title, author, year, pages));
             break;
         }
